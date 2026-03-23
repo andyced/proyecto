@@ -1,0 +1,1448 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mi Cuenta | Misión Impecable</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    :root {
+      --mi-primary: #16324f;
+      --mi-primary-2: #1e4d7b;
+      --mi-accent: #6d7cff;
+      --mi-accent-2: #7d5ab5;
+      --mi-bg: #f7f9fc;
+      --mi-card: #ffffff;
+      --mi-border: #e7edf5;
+      --mi-text: #203040;
+      --mi-muted: #6d7b8a;
+      --mi-success-bg: #eefbf2;
+      --mi-success-border: #bfe8c9;
+      --mi-success-text: #267a3f;
+      --mi-error-bg: #fff1f1;
+      --mi-error-border: #f2c4c4;
+      --mi-error-text: #b33a3a;
+      --mi-warning: #f39c12;
+      --mi-danger: #d84c4c;
+      --mi-success: #29a55a;
+      --mi-shadow: 0 14px 35px rgba(20, 45, 76, 0.08);
+      --mi-radius: 22px;
+    }
+
+    body {
+      background:
+        radial-gradient(circle at top left, rgba(109,124,255,0.10), transparent 30%),
+        linear-gradient(180deg, #f8fbff 0%, #f2f5f9 100%);
+      color: var(--mi-text);
+    }
+
+    .dashboard-shell {
+      padding: 28px 0 60px;
+    }
+
+    .dashboard-hero {
+      background: linear-gradient(135deg, var(--mi-primary) 0%, var(--mi-primary-2) 100%);
+      color: white;
+      border-radius: 28px;
+      padding: 28px;
+      box-shadow: var(--mi-shadow);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .dashboard-hero::after {
+      content: "";
+      position: absolute;
+      right: -30px;
+      top: -40px;
+      width: 180px;
+      height: 180px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.07);
+    }
+
+    .dashboard-hero::before {
+      content: "";
+      position: absolute;
+      right: 90px;
+      bottom: -55px;
+      width: 140px;
+      height: 140px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.05);
+    }
+
+    .dashboard-hero-content {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .hero-kicker {
+      display: inline-block;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      background: rgba(255,255,255,0.14);
+      padding: 8px 12px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+
+    .dashboard-hero h1 {
+      margin: 0 0 8px;
+      font-size: 2.2rem;
+      font-weight: 800;
+    }
+
+    .dashboard-hero p {
+      margin: 0;
+      opacity: 0.94;
+      font-size: 1rem;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .hero-btn,
+    .hero-btn-outline {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 46px;
+      padding: 0 18px;
+      border-radius: 14px;
+      text-decoration: none;
+      font-weight: 700;
+      border: 1px solid transparent;
+      transition: 0.25s ease;
+      cursor: pointer;
+    }
+
+    .hero-btn {
+      background: white;
+      color: var(--mi-primary);
+    }
+
+    .hero-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 10px 20px rgba(0,0,0,0.12);
+    }
+
+    .hero-btn-outline {
+      background: rgba(255,255,255,0.10);
+      color: white;
+      border-color: rgba(255,255,255,0.45);
+    }
+
+    .hero-btn-outline:hover {
+      background: white;
+      color: var(--mi-primary);
+    }
+
+    .stats-grid {
+      margin-top: 24px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    .stat-card {
+      background: var(--mi-card);
+      border-radius: 22px;
+      padding: 22px;
+      box-shadow: var(--mi-shadow);
+      border: 1px solid var(--mi-border);
+    }
+
+    .stat-label {
+      color: var(--mi-muted);
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 8px;
+    }
+
+    .stat-value {
+      font-size: 2rem;
+      font-weight: 800;
+      color: var(--mi-primary);
+      line-height: 1;
+    }
+
+    .stat-help {
+      color: var(--mi-muted);
+      font-size: 14px;
+      margin-top: 8px;
+    }
+
+    .dashboard-grid {
+      margin-top: 28px;
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .panel {
+      background: var(--mi-card);
+      border-radius: var(--mi-radius);
+      padding: 24px;
+      box-shadow: var(--mi-shadow);
+      border: 1px solid var(--mi-border);
+      margin-bottom: 24px;
+    }
+
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: end;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    .panel-title-wrap h2,
+    .panel-title-wrap h3 {
+      margin: 0;
+      color: var(--mi-primary);
+      font-weight: 800;
+    }
+
+    .panel-title-wrap p {
+      margin: 6px 0 0;
+      color: var(--mi-muted);
+      font-size: 14px;
+    }
+
+    .feedback {
+      display: none;
+      padding: 14px 16px;
+      border-radius: 16px;
+      margin-bottom: 18px;
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    .feedback.error {
+      display: block;
+      background: var(--mi-error-bg);
+      border: 1px solid var(--mi-error-border);
+      color: var(--mi-error-text);
+    }
+
+    .feedback.success {
+      display: block;
+      background: var(--mi-success-bg);
+      border: 1px solid var(--mi-success-border);
+      color: var(--mi-success-text);
+    }
+
+    .loading {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: var(--mi-muted);
+      padding: 16px 0;
+    }
+
+    .spinner {
+      width: 28px;
+      height: 28px;
+      border: 3px solid #e7eaf1;
+      border-top: 3px solid var(--mi-accent);
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      flex-shrink: 0;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .reservas-grid,
+    .direcciones-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+    }
+
+    .reserva-card,
+    .direccion-card {
+      border: 1px solid var(--mi-border);
+      border-radius: 22px;
+      overflow: hidden;
+      background: #fff;
+      box-shadow: 0 8px 18px rgba(20, 45, 76, 0.05);
+    }
+
+    .reserva-head,
+    .direccion-head {
+      padding: 18px 20px;
+      background: linear-gradient(135deg, #eef3ff 0%, #f5efff 100%);
+      border-bottom: 1px solid var(--mi-border);
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .reserva-title,
+    .direccion-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--mi-primary);
+      margin: 0;
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .status-pendiente {
+      background: rgba(243, 156, 18, 0.12);
+      color: #a96a00;
+    }
+
+    .status-aceptada {
+      background: rgba(41, 165, 90, 0.12);
+      color: #1f7c43;
+    }
+
+    .status-cancelada {
+      background: rgba(216, 76, 76, 0.12);
+      color: #af3131;
+    }
+
+    .status-completada {
+      background: rgba(22, 50, 79, 0.10);
+      color: var(--mi-primary);
+    }
+
+    .reserva-body,
+    .direccion-body {
+      padding: 18px 20px;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px 18px;
+    }
+
+    .reserva-item,
+    .direccion-item {
+      background: #f9fbfe;
+      border: 1px solid #edf2f7;
+      border-radius: 16px;
+      padding: 14px;
+    }
+
+    .reserva-label,
+    .direccion-label {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--mi-muted);
+      font-weight: 800;
+      margin-bottom: 5px;
+    }
+
+    .reserva-value,
+    .direccion-value {
+      color: var(--mi-text);
+      font-size: 14px;
+      line-height: 1.45;
+      word-break: break-word;
+    }
+
+    .reserva-actions {
+      padding: 16px 20px 20px;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      border-top: 1px solid var(--mi-border);
+      background: #fcfdff;
+    }
+
+    .action-btn {
+      border: none;
+      border-radius: 14px;
+      min-height: 42px;
+      padding: 0 16px;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      transition: 0.25s ease;
+    }
+
+    .action-primary {
+      background: linear-gradient(135deg, var(--mi-accent) 0%, var(--mi-accent-2) 100%);
+      color: white;
+    }
+
+    .action-secondary {
+      background: white;
+      color: var(--mi-danger);
+      border: 1px solid #efb4b4;
+    }
+
+    .muted-note {
+      color: var(--mi-muted);
+      font-size: 14px;
+      margin: 0;
+    }
+
+    .empty-state {
+      border: 1px dashed #cfd8e6;
+      background: #fbfcff;
+      border-radius: 22px;
+      text-align: center;
+      padding: 36px 22px;
+      color: var(--mi-muted);
+    }
+
+    .empty-state .emoji {
+      font-size: 3rem;
+      margin-bottom: 10px;
+    }
+
+    .empty-state h3 {
+      color: var(--mi-primary);
+      font-size: 1.3rem;
+      margin-bottom: 8px;
+      font-weight: 800;
+    }
+
+    .quick-actions {
+      display: grid;
+      gap: 14px;
+    }
+
+    .quick-link {
+      display: block;
+      width: 100%;
+      background: linear-gradient(135deg, #f7faff 0%, #fdf9ff 100%);
+      border: 1px solid var(--mi-border);
+      border-radius: 18px;
+      padding: 16px 18px;
+      text-decoration: none;
+      color: var(--mi-text);
+      transition: 0.25s ease;
+      text-align: left;
+    }
+
+    .quick-link strong {
+      display: block;
+      color: var(--mi-primary);
+      margin-bottom: 4px;
+      border: none;
+      background: transparent;
+    }
+
+    .quick-link span {
+      color: var(--mi-muted);
+      font-size: 14px;
+    }
+
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 20, 35, 0.50);
+      z-index: 9999;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal.active {
+      display: flex;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 520px;
+      background: white;
+      border-radius: 24px;
+      box-shadow: 0 24px 60px rgba(11, 32, 56, 0.22);
+      padding: 24px;
+      border: 1px solid var(--mi-border);
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .modal-box h3 {
+      margin: 0 0 10px;
+      color: var(--mi-primary);
+      font-weight: 800;
+    }
+
+    .modal-box p {
+      color: var(--mi-muted);
+      margin-bottom: 18px;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+
+    .modal-btn {
+      border: none;
+      border-radius: 14px;
+      min-height: 44px;
+      padding: 0 16px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .modal-btn-light {
+      background: #f3f6fa;
+      color: var(--mi-text);
+    }
+
+    .modal-btn-primary {
+      background: linear-gradient(135deg, var(--mi-accent) 0%, var(--mi-accent-2) 100%);
+      color: white;
+    }
+
+    .modal-btn-danger {
+      background: var(--mi-danger);
+      color: white;
+    }
+
+    .detalle-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px 18px;
+      margin-top: 14px;
+    }
+
+    .detalle-box {
+      background: #f9fbfe;
+      border: 1px solid #edf2f7;
+      border-radius: 16px;
+      padding: 14px;
+    }
+
+    .detalle-label {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--mi-muted);
+      font-weight: 800;
+      margin-bottom: 5px;
+    }
+
+    .detalle-value {
+      color: var(--mi-text);
+      font-size: 14px;
+      line-height: 1.45;
+      word-break: break-word;
+    }
+
+    @media (max-width: 1100px) {
+      .dashboard-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .stats-grid,
+      .reserva-body,
+      .direccion-body,
+      .detalle-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .dashboard-hero h1 {
+        font-size: 1.8rem;
+      }
+
+      .panel,
+      .stat-card {
+        padding: 20px;
+      }
+
+      .dashboard-shell {
+        padding-top: 18px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar-custom">
+    <div class="container-custom navbar-inner">
+      <a href="index.html" class="brand">
+        <img src="logo-mision-impecable.png" alt="Misión Impecable" class="brand-logo">
+        <span class="brand-subtitle">Servicio de limpieza para el hogar</span>
+      </a>
+
+      <div class="nav-actions">
+        <a class="btn btn-outline-soft" href="servicios.html">Servicios</a>
+        <button class="btn btn-soft" type="button" id="abrirAgendarModalBtnTop">Nueva reserva</button>
+        <button class="btn btn-outline-soft" id="logoutBtn" type="button">Cerrar sesión</button>
+      </div>
+    </div>
+  </nav>
+
+  <main class="dashboard-shell">
+    <div class="container-custom">
+      <section class="dashboard-hero">
+        <div class="dashboard-hero-content">
+          <div>
+            <span class="hero-kicker">Área de cliente</span>
+            <h1>Mi Cuenta</h1>
+            <p id="bienvenida">Bienvenido a tu panel de reservas.</p>
+          </div>
+
+          <div class="hero-actions">
+            <button type="button" class="hero-btn" id="abrirAgendarHeroBtn">Crear nueva reserva</button>
+            <a href="#mis-reservas" class="hero-btn-outline">Ver mis reservas</a>
+          </div>
+        </div>
+      </section>
+
+      <section class="stats-grid">
+        <article class="stat-card">
+          <div class="stat-label">Total de reservas</div>
+          <div class="stat-value" id="statTotal">0</div>
+          <div class="stat-help">Historial general de solicitudes.</div>
+        </article>
+
+        <article class="stat-card">
+          <div class="stat-label">Pendientes / aceptadas</div>
+          <div class="stat-value" id="statActivas">0</div>
+          <div class="stat-help">Reservas que aún están activas.</div>
+        </article>
+
+        <article class="stat-card">
+          <div class="stat-label">Completadas</div>
+          <div class="stat-value" id="statCompletadas">0</div>
+          <div class="stat-help">Servicios finalizados exitosamente.</div>
+        </article>
+      </section>
+
+      <section class="dashboard-grid">
+        <div>
+          <article class="panel" id="mis-reservas">
+            <div class="panel-header">
+              <div class="panel-title-wrap">
+                <h2>Mis reservas</h2>
+                <p>Aquí puedes revisar el estado de tus limpiezas, reagendar o cancelar si aún aplica.</p>
+              </div>
+            </div>
+
+            <div id="errorMessage" class="feedback"></div>
+            <div id="successMessage" class="feedback"></div>
+
+            <div id="loading" class="loading">
+              <div class="spinner"></div>
+              <span>Cargando tus reservas...</span>
+            </div>
+
+            <div id="reservasContainer" class="reservas-grid"></div>
+
+            <div id="emptyState" class="empty-state" style="display:none;">
+              <div class="emoji">🧼</div>
+              <h3>Aún no tienes reservas</h3>
+              <p>Puedes crear tu primera solicitud desde el botón de nueva reserva.</p>
+            </div>
+          </article>
+
+          <article class="panel" id="mis-direcciones">
+            <div class="panel-header">
+              <div class="panel-title-wrap">
+                <h2>Mis direcciones</h2>
+                <p>Estas son las direcciones guardadas que podrás seleccionar en nuevas reservas.</p>
+              </div>
+            </div>
+
+            <div id="direccionesContainer" class="direcciones-grid"></div>
+
+            <div id="emptyDirecciones" class="empty-state" style="display:none;">
+              <div class="emoji">📍</div>
+              <h3>No has guardado direcciones todavía</h3>
+              <p>Tu primera dirección aparecerá aquí cuando la registres o hagas una nueva reserva.</p>
+            </div>
+          </article>
+        </div>
+
+        <aside>
+          <article class="panel">
+            <div class="panel-header">
+              <div class="panel-title-wrap">
+                <h3>Acciones rápidas</h3>
+                <p>Opciones útiles para gestionar tu cuenta.</p>
+              </div>
+            </div>
+
+            <div class="quick-actions">
+              <button type="button" class="quick-link" id="abrirAgendarModalBtn">
+                <strong>Nueva reserva</strong>
+                <span>Usa el formulario completo de agendar sin salir de tu cuenta.</span>
+              </button>
+
+              <a href="servicios.html" class="quick-link">
+                <strong>Ver servicios</strong>
+                <span>Consulta los servicios disponibles antes de reservar.</span>
+              </a>
+
+              <a href="#mis-direcciones" class="quick-link">
+                <strong>Mis direcciones</strong>
+                <span>Revisa aquí las direcciones guardadas para usarlas más rápido.</span>
+              </a>
+            </div>
+          </article>
+        </aside>
+      </section>
+    </div>
+  </main>
+
+  <div id="reagendarModal" class="modal">
+    <div class="modal-box">
+      <h3>Reagendar reserva</h3>
+      <p>Selecciona una nueva fecha y hora para tu servicio.</p>
+
+      <div style="display:grid; grid-template-columns:repeat(2, 1fr); gap:14px;">
+        <div style="display:flex; flex-direction:column; gap:7px;">
+          <label for="nuevaFecha" style="font-size:14px; font-weight:700; color:var(--mi-primary);">Nueva fecha</label>
+          <input type="date" id="nuevaFecha" required style="width:100%; min-height:46px; border:1px solid #d8e2ee; border-radius:14px; padding:12px 14px; font-size:14px;">
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:7px;">
+          <label for="nuevaHora" style="font-size:14px; font-weight:700; color:var(--mi-primary);">Nueva hora</label>
+          <input type="time" id="nuevaHora" required style="width:100%; min-height:46px; border:1px solid #d8e2ee; border-radius:14px; padding:12px 14px; font-size:14px;">
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="modal-btn modal-btn-light" id="cerrarReagendarBtn">Cancelar</button>
+        <button type="button" class="modal-btn modal-btn-primary" id="confirmarReagendarBtn">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="cancelarModal" class="modal">
+    <div class="modal-box">
+      <h3>Cancelar reserva</h3>
+      <p>¿Estás segura de que deseas cancelar esta reserva? Esta acción no se puede deshacer.</p>
+
+      <div class="modal-actions">
+        <button type="button" class="modal-btn modal-btn-light" id="cerrarCancelarBtn">No, mantener</button>
+        <button type="button" class="modal-btn modal-btn-danger" id="confirmarCancelarBtn">Sí, cancelar</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="agendarModal" class="modal">
+    <div class="modal-box" style="max-width:1100px; padding:0; overflow:hidden;">
+      <div style="display:flex; justify-content:space-between; align-items:center; padding:18px 22px; border-bottom:1px solid var(--mi-border); background:#fff;">
+        <div>
+          <h3 style="margin:0; color:var(--mi-primary); font-weight:800;">Nueva reserva</h3>
+          <p style="margin:6px 0 0; color:var(--mi-muted); font-size:14px;">Completa el formulario sin salir de tu cuenta.</p>
+        </div>
+        <button type="button" class="modal-btn modal-btn-light" id="cerrarAgendarModalBtn">Cerrar</button>
+      </div>
+
+      <iframe
+        id="agendarFrame"
+        src=""
+        title="Formulario de agendar"
+        style="width:100%; height:80vh; border:0; background:#fff;"
+      ></iframe>
+    </div>
+  </div>
+
+  <div id="editarDireccionModal" class="modal">
+    <div class="modal-box">
+      <h3>Editar dirección</h3>
+      <p>Actualiza los datos de esta dirección guardada.</p>
+
+      <div style="display:grid; grid-template-columns:repeat(2, 1fr); gap:14px;">
+        <div style="display:flex; flex-direction:column; gap:7px;">
+          <label for="editDepartamento" style="font-size:14px; font-weight:700; color:var(--mi-primary);">Departamento</label>
+          <input type="text" id="editDepartamento" style="width:100%; min-height:46px; border:1px solid #d8e2ee; border-radius:14px; padding:12px 14px; font-size:14px;">
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:7px;">
+          <label for="editCiudad" style="font-size:14px; font-weight:700; color:var(--mi-primary);">Ciudad</label>
+          <input type="text" id="editCiudad" style="width:100%; min-height:46px; border:1px solid #d8e2ee; border-radius:14px; padding:12px 14px; font-size:14px;">
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:7px;">
+          <label for="editColonia" style="font-size:14px; font-weight:700; color:var(--mi-primary);">Colonia</label>
+          <input type="text" id="editColonia" style="width:100%; min-height:46px; border:1px solid #d8e2ee; border-radius:14px; padding:12px 14px; font-size:14px;">
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:7px;">
+          <label for="editReferencia" style="font-size:14px; font-weight:700; color:var(--mi-primary);">Referencia</label>
+          <input type="text" id="editReferencia" style="width:100%; min-height:46px; border:1px solid #d8e2ee; border-radius:14px; padding:12px 14px; font-size:14px;">
+        </div>
+      </div>
+
+      <div style="display:flex; flex-direction:column; gap:7px; margin-top:14px;">
+        <label for="editDireccionDetallada" style="font-size:14px; font-weight:700; color:var(--mi-primary);">Dirección detallada</label>
+        <textarea id="editDireccionDetallada" rows="3" style="width:100%; border:1px solid #d8e2ee; border-radius:14px; padding:12px 14px; font-size:14px;"></textarea>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="modal-btn modal-btn-light" id="cerrarEditarDireccionBtn">Cancelar</button>
+        <button type="button" class="modal-btn modal-btn-primary" id="guardarEditarDireccionBtn">Guardar cambios</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="detalleReservaModal" class="modal">
+    <div class="modal-box" style="max-width:760px;">
+      <h3>Detalle de reserva</h3>
+      <p>Información completa de tu servicio solicitado.</p>
+
+      <div id="detalleReservaContenido">
+        <div class="loading">
+          <div class="spinner"></div>
+          <span>Cargando detalle...</span>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="modal-btn modal-btn-light" id="cerrarDetalleReservaBtn">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const token = localStorage.getItem('clientToken');
+    const nombreCliente = localStorage.getItem('nombreCliente') || 'Cliente';
+    const API_BASE = window.location.protocol === 'file:' ? 'http://localhost:3000' : window.location.origin;
+
+    if (!token) {
+      window.location.href = 'clientlogin.html';
+    }
+
+    const headers = {
+      'Content-Type': 'application/json',
+      'Authorization': `Bearer ${token}`
+    };
+
+    const errorMessage = document.getElementById('errorMessage');
+    const successMessage = document.getElementById('successMessage');
+    const reservasContainer = document.getElementById('reservasContainer');
+    const direccionesContainer = document.getElementById('direccionesContainer');
+    const emptyState = document.getElementById('emptyState');
+    const emptyDirecciones = document.getElementById('emptyDirecciones');
+    const loading = document.getElementById('loading');
+
+    const agendarModal = document.getElementById('agendarModal');
+    const agendarFrame = document.getElementById('agendarFrame');
+
+    const editarDireccionModal = document.getElementById('editarDireccionModal');
+    const detalleReservaModal = document.getElementById('detalleReservaModal');
+
+    let reservaSeleccionada = null;
+    let direccionSeleccionada = null;
+
+    function escapeHtml(valor) {
+      if (valor === null || valor === undefined) return '';
+      return String(valor)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function showFeedback(el, message, type = 'error') {
+      hideFeedback(errorMessage);
+      hideFeedback(successMessage);
+      el.className = `feedback ${type}`;
+      el.textContent = message;
+      el.style.display = 'block';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function hideFeedback(el) {
+      el.className = 'feedback';
+      el.textContent = '';
+      el.style.display = 'none';
+    }
+
+    function formatearFecha(fecha) {
+      if (!fecha) return 'Fecha no disponible';
+
+      const d = new Date(fecha);
+
+      if (isNaN(d.getTime())) {
+        const d2 = new Date(`${fecha}T00:00:00`);
+        if (isNaN(d2.getTime())) return fecha;
+
+        const texto2 = d2.toLocaleDateString('es-ES', {
+          weekday: 'long',
+          year: 'numeric',
+          month: 'long',
+          day: 'numeric'
+        });
+
+        return texto2.charAt(0).toUpperCase() + texto2.slice(1);
+      }
+
+      const texto = d.toLocaleDateString('es-ES', {
+        weekday: 'long',
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric'
+      });
+
+      return texto.charAt(0).toUpperCase() + texto.slice(1);
+    }
+
+    function estadoClass(estado) {
+      const e = (estado || '').toLowerCase();
+      if (e === 'pendiente') return 'status-pendiente';
+      if (e === 'aceptada') return 'status-aceptada';
+      if (e === 'cancelada') return 'status-cancelada';
+      if (e === 'completada') return 'status-completada';
+      return 'status-pendiente';
+    }
+
+    function actualizarHero() {
+      document.getElementById('bienvenida').textContent =
+        `Hola ${nombreCliente}, desde aquí puedes reservar, revisar y administrar tus servicios.`;
+    }
+
+    function actualizarStats(reservas) {
+      const total = reservas.length;
+      const activas = reservas.filter(r => ['Pendiente', 'Aceptada'].includes(r.estado_reserva)).length;
+      const completadas = reservas.filter(r => r.estado_reserva === 'Completada').length;
+
+      document.getElementById('statTotal').textContent = total;
+      document.getElementById('statActivas').textContent = activas;
+      document.getElementById('statCompletadas').textContent = completadas;
+    }
+
+    function mostrarReservas(reservas) {
+      actualizarStats(reservas);
+
+      if (!reservas || reservas.length === 0) {
+        reservasContainer.innerHTML = '';
+        emptyState.style.display = 'block';
+        return;
+      }
+
+      emptyState.style.display = 'none';
+
+      reservasContainer.innerHTML = reservas.map(r => `
+        <article class="reserva-card">
+          <div class="reserva-head">
+            <div>
+              <h3 class="reserva-title">${escapeHtml(r.servicio_nombre || 'Servicio')}</h3>
+            </div>
+            <span class="status-badge ${estadoClass(r.estado_reserva)}">${escapeHtml(r.estado_reserva || 'Pendiente')}</span>
+          </div>
+
+          <div class="reserva-body">
+            <div class="reserva-item">
+              <div class="reserva-label">Fecha y hora</div>
+              <div class="reserva-value">${escapeHtml(formatearFecha(r.fecha_reserva))} · ${escapeHtml(r.hora || '')}</div>
+            </div>
+
+            <div class="reserva-item">
+              <div class="reserva-label">Ciudad</div>
+              <div class="reserva-value">${escapeHtml(r.ciudad || 'No especificada')}</div>
+            </div>
+
+            <div class="reserva-item">
+              <div class="reserva-label">Dirección</div>
+              <div class="reserva-value">${escapeHtml(r.direccion_detallada || 'No especificada')}</div>
+            </div>
+
+            <div class="reserva-item">
+              <div class="reserva-label">Referencia</div>
+              <div class="reserva-value">${escapeHtml(r.referencia || 'No especificada')}</div>
+            </div>
+
+            <div class="reserva-item">
+              <div class="reserva-label">Monto</div>
+              <div class="reserva-value">L. ${parseFloat(r.monto || 0).toFixed(2)}</div>
+            </div>
+
+            <div class="reserva-item">
+              <div class="reserva-label">Pago</div>
+              <div class="reserva-value">${escapeHtml(r.estado_pago || 'Pendiente')}</div>
+            </div>
+          </div>
+
+          <div class="reserva-actions">
+            <button class="action-btn action-primary" onclick="abrirDetalleReservaModal(${Number(r.id_reserva)})">
+              Ver detalle
+            </button>
+
+            ${['Pendiente', 'Aceptada'].includes(r.estado_reserva) ? `
+              <button class="action-btn action-primary" onclick="abrirReagendarModal(${Number(r.id_reserva)}, '${escapeHtml(r.fecha_reserva || '')}', '${escapeHtml(r.hora || '')}')">
+                Reagendar
+              </button>
+              <button class="action-btn action-secondary" onclick="abrirCancelarModal(${Number(r.id_reserva)})">
+                Cancelar
+              </button>
+            ` : `
+              <p class="muted-note">Esta reserva ya no puede modificarse desde tu cuenta.</p>
+            `}
+          </div>
+        </article>
+      `).join('');
+    }
+
+    function mostrarDirecciones(direcciones) {
+      if (!direcciones || direcciones.length === 0) {
+        direccionesContainer.innerHTML = '';
+        emptyDirecciones.style.display = 'block';
+        return;
+      }
+
+      emptyDirecciones.style.display = 'none';
+
+      direccionesContainer.innerHTML = direcciones.map(d => `
+        <article class="direccion-card">
+          <div class="direccion-head">
+            <h3 class="direccion-title">${escapeHtml(d.ciudad || 'Dirección guardada')}</h3>
+            <button
+              class="action-btn action-primary"
+              type="button"
+              onclick='abrirEditarDireccionModal(${JSON.stringify({
+                id_direccion: d.id_direccion,
+                departamento: d.departamento || '',
+                ciudad: d.ciudad || '',
+                colonia: d.colonia || '',
+                direccion_detallada: d.direccion_detallada || '',
+                referencia: d.referencia || ''
+              })})'
+            >
+              Editar dirección
+            </button>
+          </div>
+
+          <div class="direccion-body">
+            <div class="direccion-item">
+              <div class="direccion-label">Departamento</div>
+              <div class="direccion-value">${escapeHtml(d.departamento || 'No especificado')}</div>
+            </div>
+
+            <div class="direccion-item">
+              <div class="direccion-label">Colonia</div>
+              <div class="direccion-value">${escapeHtml(d.colonia || 'No especificada')}</div>
+            </div>
+
+            <div class="direccion-item">
+              <div class="direccion-label">Dirección detallada</div>
+              <div class="direccion-value">${escapeHtml(d.direccion_detallada || 'No especificada')}</div>
+            </div>
+
+            <div class="direccion-item">
+              <div class="direccion-label">Referencia</div>
+              <div class="direccion-value">${escapeHtml(d.referencia || 'No especificada')}</div>
+            </div>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    async function cargarReservas() {
+      hideFeedback(errorMessage);
+
+      try {
+        loading.style.display = 'flex';
+
+        const response = await fetch(`${API_BASE}/cliente/reservas`, { headers });
+
+        if (!response.ok) {
+          if (response.status === 401) {
+            localStorage.clear();
+            window.location.href = 'clientlogin.html';
+            return;
+          }
+
+          const data = await response.json().catch(() => ({}));
+          throw new Error(data.error || 'Error al cargar reservas');
+        }
+
+        const reservas = await response.json();
+        mostrarReservas(reservas);
+      } catch (error) {
+        showFeedback(errorMessage, error.message, 'error');
+        reservasContainer.innerHTML = '';
+        emptyState.style.display = 'none';
+      } finally {
+        loading.style.display = 'none';
+      }
+    }
+
+    async function cargarDirecciones() {
+      try {
+        const response = await fetch(`${API_BASE}/cliente/direcciones`, { headers });
+
+        if (!response.ok) {
+          const data = await response.json().catch(() => ({}));
+          throw new Error(data.error || 'Error al cargar direcciones');
+        }
+
+        const direcciones = await response.json();
+        mostrarDirecciones(direcciones);
+      } catch (error) {
+        console.error(error);
+      }
+    }
+
+    function abrirReagendarModal(id, fecha, hora) {
+      reservaSeleccionada = id;
+
+      const hoy = new Date();
+      const yyyy = hoy.getFullYear();
+      const mm = String(hoy.getMonth() + 1).padStart(2, '0');
+      const dd = String(hoy.getDate()).padStart(2, '0');
+
+      document.getElementById('nuevaFecha').min = `${yyyy}-${mm}-${dd}`;
+      document.getElementById('nuevaFecha').value = fecha || '';
+      document.getElementById('nuevaHora').value = hora || '';
+      document.getElementById('reagendarModal').classList.add('active');
+    }
+
+    function abrirCancelarModal(id) {
+      reservaSeleccionada = id;
+      document.getElementById('cancelarModal').classList.add('active');
+    }
+
+    function abrirAgendarModal() {
+      agendarFrame.src = `agendar.html?embedded=1&t=${Date.now()}`;
+      agendarModal.classList.add('active');
+    }
+
+    function cerrarAgendarModal() {
+      agendarModal.classList.remove('active');
+      agendarFrame.src = '';
+    }
+
+    function abrirEditarDireccionModal(direccion) {
+      direccionSeleccionada = direccion.id_direccion;
+      document.getElementById('editDepartamento').value = direccion.departamento || '';
+      document.getElementById('editCiudad').value = direccion.ciudad || '';
+      document.getElementById('editColonia').value = direccion.colonia || '';
+      document.getElementById('editReferencia').value = direccion.referencia || '';
+      document.getElementById('editDireccionDetallada').value = direccion.direccion_detallada || '';
+      editarDireccionModal.classList.add('active');
+    }
+
+    async function abrirDetalleReservaModal(idReserva) {
+      detalleReservaModal.classList.add('active');
+      const contenido = document.getElementById('detalleReservaContenido');
+
+      contenido.innerHTML = `
+        <div class="loading">
+          <div class="spinner"></div>
+          <span>Cargando detalle...</span>
+        </div>
+      `;
+
+      try {
+        const response = await fetch(`${API_BASE}/cliente/reservas/${idReserva}`, { headers });
+        const data = await response.json().catch(() => ({}));
+
+        if (!response.ok) {
+          throw new Error(data.error || 'No se pudo cargar el detalle de la reserva');
+        }
+
+        const comentario =
+          data.comentarios_cliente ||
+          data.comentario_cliente ||
+          data.comentarios ||
+          data.comentario ||
+          'Sin comentarios';
+
+        contenido.innerHTML = `
+          <div class="detalle-grid">
+            <div class="detalle-box">
+              <div class="detalle-label">Servicio</div>
+              <div class="detalle-value">${escapeHtml(data.servicio_nombre || 'No especificado')}</div>
+            </div>
+
+            <div class="detalle-box">
+              <div class="detalle-label">Estado de reserva</div>
+              <div class="detalle-value">${escapeHtml(data.estado_reserva || 'No especificado')}</div>
+            </div>
+
+            <div class="detalle-box">
+              <div class="detalle-label">Fecha</div>
+              <div class="detalle-value">${escapeHtml(formatearFecha(data.fecha_reserva))}</div>
+            </div>
+
+            <div class="detalle-box">
+              <div class="detalle-label">Hora</div>
+              <div class="detalle-value">${escapeHtml(data.hora || 'No especificada')}</div>
+            </div>
+
+            <div class="detalle-box">
+              <div class="detalle-label">Departamento</div>
+              <div class="detalle-value">${escapeHtml(data.departamento || 'No especificado')}</div>
+            </div>
+
+            <div class="detalle-box">
+              <div class="detalle-label">Ciudad</div>
+              <div class="detalle-value">${escapeHtml(data.ciudad || 'No especificada')}</div>
+            </div>
+
+            <div class="detalle-box">
+              <div class="detalle-label">Colonia</div>
+              <div class="detalle-value">${escapeHtml(data.colonia || 'No especificada')}</div>
+            </div>
+
+            <div class="detalle-box">
+              <div class="detalle-label">Dirección detallada</div>
+              <div class="detalle-value">${escapeHtml(data.direccion_detallada || 'No especificada')}</div>
+            </div>
+
+            <div class="detalle-box">
+              <div class="detalle-label">Referencia</div>
+              <div class="detalle-value">${escapeHtml(data.referencia || 'No especificada')}</div>
+            </div>
+
+            <div class="detalle-box">
+              <div class="detalle-label">Monto</div>
+              <div class="detalle-value">L. ${parseFloat(data.monto || 0).toFixed(2)}</div>
+            </div>
+
+            <div class="detalle-box">
+              <div class="detalle-label">Estado de pago</div>
+              <div class="detalle-value">${escapeHtml(data.estado_pago || 'Pendiente')}</div>
+            </div>
+
+            <div class="detalle-box">
+              <div class="detalle-label">Comentarios del cliente</div>
+              <div class="detalle-value">${escapeHtml(comentario)}</div>
+            </div>
+          </div>
+        `;
+      } catch (error) {
+        contenido.innerHTML = `
+          <div class="empty-state" style="padding:24px;">
+            <div class="emoji">⚠️</div>
+            <h3>Error</h3>
+            <p>${escapeHtml(error.message)}</p>
+          </div>
+        `;
+      }
+    }
+
+    window.abrirReagendarModal = abrirReagendarModal;
+    window.abrirCancelarModal = abrirCancelarModal;
+    window.abrirEditarDireccionModal = abrirEditarDireccionModal;
+    window.abrirDetalleReservaModal = abrirDetalleReservaModal;
+
+    document.getElementById('cerrarReagendarBtn').addEventListener('click', () => {
+      document.getElementById('reagendarModal').classList.remove('active');
+    });
+
+    document.getElementById('cerrarCancelarBtn').addEventListener('click', () => {
+      document.getElementById('cancelarModal').classList.remove('active');
+    });
+
+    document.getElementById('cerrarEditarDireccionBtn').addEventListener('click', () => {
+      editarDireccionModal.classList.remove('active');
+    });
+
+    document.getElementById('cerrarDetalleReservaBtn').addEventListener('click', () => {
+      detalleReservaModal.classList.remove('active');
+    });
+
+    document.getElementById('confirmarReagendarBtn').addEventListener('click', async () => {
+      const fecha = document.getElementById('nuevaFecha').value;
+      const hora = document.getElementById('nuevaHora').value;
+
+      if (!fecha || !hora) {
+        showFeedback(errorMessage, 'Completa la nueva fecha y hora.', 'error');
+        document.getElementById('reagendarModal').classList.remove('active');
+        return;
+      }
+
+      try {
+        const response = await fetch(`${API_BASE}/cliente/reservas/${reservaSeleccionada}/reagendar`, {
+          method: 'PUT',
+          headers,
+          body: JSON.stringify({
+            fecha_nueva: fecha,
+            hora_nueva: hora
+          })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(data.error || 'Error al reagendar');
+        }
+
+        document.getElementById('reagendarModal').classList.remove('active');
+        showFeedback(successMessage, 'Tu reserva fue reagendada correctamente.', 'success');
+        setTimeout(() => hideFeedback(successMessage), 2500);
+        await cargarReservas();
+      } catch (error) {
+        document.getElementById('reagendarModal').classList.remove('active');
+        showFeedback(errorMessage, error.message, 'error');
+      }
+    });
+
+    document.getElementById('confirmarCancelarBtn').addEventListener('click', async () => {
+      try {
+        const response = await fetch(`${API_BASE}/cliente/reservas/${reservaSeleccionada}/cancelar`, {
+          method: 'POST',
+          headers
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(data.error || 'Error al cancelar');
+        }
+
+        document.getElementById('cancelarModal').classList.remove('active');
+        showFeedback(successMessage, 'Tu reserva fue cancelada correctamente.', 'success');
+        setTimeout(() => hideFeedback(successMessage), 2500);
+        await cargarReservas();
+      } catch (error) {
+        document.getElementById('cancelarModal').classList.remove('active');
+        showFeedback(errorMessage, error.message, 'error');
+      }
+    });
+
+    document.getElementById('guardarEditarDireccionBtn').addEventListener('click', async () => {
+      const departamento = document.getElementById('editDepartamento').value.trim();
+      const ciudad = document.getElementById('editCiudad').value.trim();
+      const colonia = document.getElementById('editColonia').value.trim();
+      const referencia = document.getElementById('editReferencia').value.trim();
+      const direccion_detallada = document.getElementById('editDireccionDetallada').value.trim();
+
+      if (!departamento || !ciudad || !direccion_detallada) {
+        showFeedback(errorMessage, 'Departamento, ciudad y dirección detallada son obligatorios.', 'error');
+        return;
+      }
+
+      try {
+        const response = await fetch(`${API_BASE}/cliente/direcciones/${direccionSeleccionada}`, {
+          method: 'PUT',
+          headers,
+          body: JSON.stringify({
+            departamento,
+            ciudad,
+            colonia,
+            referencia,
+            direccion_detallada
+          })
+        });
+
+        const data = await response.json().catch(() => ({}));
+
+        if (!response.ok) {
+          throw new Error(data.error || 'Error al actualizar la dirección');
+        }
+
+        editarDireccionModal.classList.remove('active');
+        showFeedback(successMessage, 'La dirección fue actualizada correctamente.', 'success');
+        setTimeout(() => hideFeedback(successMessage), 2500);
+        await cargarDirecciones();
+        await cargarReservas();
+      } catch (error) {
+        showFeedback(errorMessage, error.message, 'error');
+      }
+    });
+
+    document.getElementById('reagendarModal').addEventListener('click', (e) => {
+      if (e.target.id === 'reagendarModal') {
+        document.getElementById('reagendarModal').classList.remove('active');
+      }
+    });
+
+    document.getElementById('cancelarModal').addEventListener('click', (e) => {
+      if (e.target.id === 'cancelarModal') {
+        document.getElementById('cancelarModal').classList.remove('active');
+      }
+    });
+
+    document.getElementById('editarDireccionModal').addEventListener('click', (e) => {
+      if (e.target.id === 'editarDireccionModal') {
+        editarDireccionModal.classList.remove('active');
+      }
+    });
+
+    document.getElementById('detalleReservaModal').addEventListener('click', (e) => {
+      if (e.target.id === 'detalleReservaModal') {
+        detalleReservaModal.classList.remove('active');
+      }
+    });
+
+    document.getElementById('agendarModal').addEventListener('click', (e) => {
+      if (e.target.id === 'agendarModal') {
+        cerrarAgendarModal();
+      }
+    });
+
+    document.getElementById('abrirAgendarModalBtnTop')?.addEventListener('click', abrirAgendarModal);
+    document.getElementById('abrirAgendarModalBtn')?.addEventListener('click', abrirAgendarModal);
+    document.getElementById('abrirAgendarHeroBtn')?.addEventListener('click', abrirAgendarModal);
+    document.getElementById('cerrarAgendarModalBtn')?.addEventListener('click', cerrarAgendarModal);
+
+    window.addEventListener('message', async (event) => {
+      if (event.origin !== window.location.origin && event.origin !== 'null' && event.origin !== null) return;
+
+      if (event.data?.type === 'reserva-creada') {
+        cerrarAgendarModal();
+        showFeedback(successMessage, 'Tu reserva fue creada correctamente.', 'success');
+        setTimeout(() => hideFeedback(successMessage), 3000);
+        await cargarReservas();
+        await cargarDirecciones();
+        document.getElementById('mis-reservas').scrollIntoView({
+          behavior: 'smooth',
+          block: 'start'
+        });
+      }
+
+      if (event.data?.type === 'direccion-guardada') {
+        await cargarDirecciones();
+      }
+    });
+
+    document.getElementById('logoutBtn').addEventListener('click', async () => {
+      try {
+        await fetch(`${API_BASE}/cliente/logout`, {
+          method: 'POST',
+          headers
+        });
+      } catch (_) {
+      } finally {
+        localStorage.clear();
+        window.location.href = 'index.html';
+      }
+    });
+
+    actualizarHero();
+    cargarReservas();
+    cargarDirecciones();
+  </script>
+</body>
+</html>

@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Panel Admin | Misión Impecable</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+  <style>
+    .admin-toolbar {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 24px;
+      align-items: center;
+    }
+
+    .admin-actions-top {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .admin-panel-card {
+      background: rgba(255, 255, 255, 0.96);
+      border: 1px solid var(--border-soft);
+      border-radius: 34px;
+      box-shadow: var(--shadow-soft);
+      padding: 28px;
+    }
+
+    .table-shell {
+      overflow: hidden;
+      border-radius: 24px;
+      border: 1px solid var(--border-soft);
+      background: white;
+    }
+
+    .table thead th {
+      background: var(--blue-900);
+      color: white;
+      border: none;
+      white-space: nowrap;
+    }
+
+    .table td,
+    .table th {
+      vertical-align: middle;
+      padding: 16px 14px;
+    }
+
+    .badge-soft {
+      display: inline-block;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+
+    .badge-pendiente {
+      background: var(--blue-100);
+      color: var(--blue-800);
+    }
+
+    .badge-aceptada {
+      background: #dff4ea;
+      color: #18794e;
+    }
+
+    .badge-cancelada {
+      background: #fde7ea;
+      color: #b42318;
+    }
+
+    .badge-completada {
+      background: #e8f1ff;
+      color: #2457c5;
+    }
+
+    .action-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .btn-mini {
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .btn-mini:hover {
+      opacity: 0.92;
+      transform: translateY(-1px);
+    }
+
+    .btn-accept {
+      background: #dff4ea;
+      color: #18794e;
+    }
+
+    .btn-complete {
+      background: #e8f1ff;
+      color: #2457c5;
+    }
+
+    .btn-cancel {
+      background: #fde7ea;
+      color: #b42318;
+    }
+
+    .btn-edit {
+      background: #eef6fd;
+      color: var(--blue-800);
+    }
+
+    .btn-delete {
+      background: #16324f;
+      color: white;
+    }
+
+    .modal-content {
+      border-radius: 28px;
+      border: 1px solid var(--border-soft);
+      box-shadow: var(--shadow-soft);
+    }
+
+    .modal-header,
+    .modal-footer {
+      border-color: var(--border-soft);
+    }
+
+    .availability-card {
+      margin-top: 28px;
+      padding: 24px;
+      background: #fbfdff;
+      border: 1px solid var(--border-soft);
+      border-radius: 26px;
+    }
+
+    .availability-title {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--blue-900);
+      margin-bottom: 8px;
+    }
+
+    .availability-subtitle {
+      color: var(--text-soft);
+      margin-bottom: 18px;
+    }
+
+    @media (max-width: 768px) {
+      .admin-panel-card {
+        padding: 18px;
+      }
+
+      .table td,
+      .table th {
+        padding: 12px 10px;
+        font-size: 0.92rem;
+      }
+
+      .action-group {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .btn-mini {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="navbar-custom">
+    <div class="container-custom navbar-inner">
+      <a href="index.html" class="brand">
+        <img src="logo-mision-impecable.png" alt="Misión Impecable" class="brand-logo">
+        <span class="brand-subtitle">Panel administrativo</span>
+      </a>
+
+      <div class="nav-actions">
+        <a class="btn btn-outline-soft" href="index.html">Inicio</a>
+        <button class="btn btn-outline-soft" onclick="cerrarSesion()">Cerrar sesión</button>
+      </div>
+    </div>
+  </nav>
+
+  <main class="section-space">
+    <div class="container-custom">
+      <div class="admin-panel-card">
+        <div class="admin-toolbar">
+          <div>
+            <span class="page-kicker">Gestión interna</span>
+            <h1 class="section-title mb-2">Reservas</h1>
+            <p class="section-text mb-0">Administra, edita, completa o elimina reservaciones.</p>
+          </div>
+
+          <div class="admin-actions-top">
+            <button class="btn btn-outline-soft" onclick="cargarReservas()">Actualizar</button>
+          </div>
+        </div>
+
+        <div id="mensaje" class="mb-4"></div>
+
+        <div class="row g-3 mb-4">
+          <div class="col-md-8">
+            <input type="text" id="busqueda" class="form-control" placeholder="Buscar por cliente, teléfono o ciudad...">
+          </div>
+          <div class="col-md-4">
+            <select id="filtroEstado" class="form-select">
+              <option value="">Todos los estados</option>
+              <option value="Pendiente">Pendiente</option>
+              <option value="Aceptada">Aceptada</option>
+              <option value="Completada">Completada</option>
+              <option value="Cancelada">Cancelada</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="table-shell table-responsive">
+          <table class="table align-middle mb-0">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Cliente</th>
+                <th>Contacto</th>
+                <th>Ubicación</th>
+                <th>Fecha</th>
+                <th>Hora</th>
+                <th>Estado</th>
+                <th>Pago</th>
+                <th>Monto</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="tabla"></tbody>
+          </table>
+        </div>
+
+        <div class="availability-card">
+          <h2 class="availability-title">Disponibilidad semanal</h2>
+          <p class="availability-subtitle">
+            Aquí puedes ajustar los horarios disponibles para cada día.
+          </p>
+
+          <div id="mensajeDisponibilidad" class="mb-3"></div>
+
+          <div class="table-shell table-responsive">
+            <table class="table align-middle mb-0">
+              <thead>
+                <tr>
+                  <th>Día</th>
+                  <th>Hora inicio</th>
+                  <th>Hora fin</th>
+                  <th>Activo</th>
+                  <th>Guardar</th>
+                </tr>
+              </thead>
+              <tbody id="tablaDisponibilidad"></tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </main>
+
+  <div class="modal fade" id="modalEditar" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-content">
+        <form id="formEditarReserva">
+          <div class="modal-header">
+            <h5 class="modal-title">Editar reserva</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+          </div>
+
+          <div class="modal-body">
+            <input type="hidden" id="edit_id_reserva">
+
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label class="form-label">Nombres</label>
+                <input type="text" class="form-control" id="edit_nombres" required>
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label">Apellidos</label>
+                <input type="text" class="form-control" id="edit_apellidos" required>
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label">Teléfono</label>
+                <input type="text" class="form-control" id="edit_telefono" required>
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label">Correo</label>
+                <input type="email" class="form-control" id="edit_email">
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label">Departamento</label>
+                <input type="text" class="form-control" id="edit_departamento" value="Atlántida">
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label">Ciudad</label>
+                <input type="text" class="form-control" id="edit_ciudad" required>
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label">Colonia</label>
+                <input type="text" class="form-control" id="edit_colonia">
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label">Referencia</label>
+                <input type="text" class="form-control" id="edit_referencia">
+              </div>
+
+              <div class="col-12">
+                <label class="form-label">Dirección detallada</label>
+                <input type="text" class="form-control" id="edit_direccion_detallada" required>
+              </div>
+
+              <div class="col-md-4">
+                <label class="form-label">Fecha</label>
+                <input type="date" class="form-control" id="edit_fecha_reserva" required>
+              </div>
+
+              <div class="col-md-4">
+                <label class="form-label">Hora</label>
+                <input type="time" class="form-control" id="edit_hora" required>
+              </div>
+
+              <div class="col-md-4">
+                <label class="form-label">Estado</label>
+                <select class="form-select" id="edit_estado_reserva" required>
+                  <option value="Pendiente">Pendiente</option>
+                  <option value="Aceptada">Aceptada</option>
+                  <option value="Completada">Completada</option>
+                  <option value="Cancelada">Cancelada</option>
+                </select>
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label">Método de pago</label>
+                <select class="form-select" id="edit_metodo_pago" required>
+                  <option value="Efectivo">Efectivo</option>
+                  <option value="Transferencia">Transferencia</option>
+                </select>
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label">Monto</label>
+                <input type="number" step="0.01" class="form-control" id="edit_monto" required>
+              </div>
+
+              <div class="col-12">
+                <label class="form-label">Comentarios</label>
+                <textarea class="form-control" id="edit_comentarios" rows="3"></textarea>
+              </div>
+            </div>
+          </div>
+
+          <div class="modal-footer">
+            <button type="button" class="btn btn-outline-soft" data-bs-dismiss="modal">Cerrar</button>
+            <button type="submit" class="btn btn-soft">Guardar cambios</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+  <script>
+    const token = localStorage.getItem('adminToken');
+
+    if (!token) {
+      window.location.href = 'adminlogin.html';
+    }
+
+    let reservas = [];
+    const modalEditar = new bootstrap.Modal(document.getElementById('modalEditar'));
+
+    const nombresDias = [
+      'Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'
+    ];
+
+    function headersAuth(extra = {}) {
+      return {
+        ...extra,
+        Authorization: `Bearer ${token}`
+      };
+    }
+
+    function mostrarMensaje(tipo, texto) {
+      document.getElementById('mensaje').innerHTML = `
+        <div class="alert alert-${tipo}">${texto}</div>
+      `;
+    }
+
+    function mostrarMensajeDisponibilidad(tipo, texto) {
+      document.getElementById('mensajeDisponibilidad').innerHTML = `
+        <div class="alert alert-${tipo}">${texto}</div>
+      `;
+    }
+
+    function obtenerBadgeEstado(estado) {
+      if (estado === 'Aceptada') return `<span class="badge-soft badge-aceptada">${estado}</span>`;
+      if (estado === 'Cancelada') return `<span class="badge-soft badge-cancelada">${estado}</span>`;
+      if (estado === 'Completada') return `<span class="badge-soft badge-completada">${estado}</span>`;
+      return `<span class="badge-soft badge-pendiente">${estado}</span>`;
+    }
+
+    function formatearFecha(fecha) {
+      return new Date(fecha).toLocaleDateString('es-HN');
+    }
+
+   function renderTabla(data) {
+  const tabla = document.getElementById('tabla');
+  tabla.innerHTML = '';
+
+  if (!Array.isArray(data) || data.length === 0) {
+    tabla.innerHTML = `
+      <tr>
+        <td colspan="10" class="text-center py-4">No hay reservas registradas.</td>
+      </tr>
+    `;
+    return;
+  }
+
+  data.forEach(r => {
+
+    let acciones = '';
+
+    if (r.estado_reserva === 'Pendiente') {
+      acciones = `
+        <button class="btn-mini btn-accept" onclick="cambiarEstado(${r.id_reserva}, 'Aceptada')">Aceptar</button>
+        <button class="btn-mini btn-cancel" onclick="cambiarEstado(${r.id_reserva}, 'Cancelada')">Cancelar</button>
+      `;
+    }
+
+    else if (r.estado_reserva === 'Aceptada') {
+      acciones = `
+        <button class="btn-mini btn-complete" onclick="cambiarEstado(${r.id_reserva}, 'Completada')">Completar</button>
+        <button class="btn-mini btn-cancel" onclick="cambiarEstado(${r.id_reserva}, 'Cancelada')">Cancelar</button>
+        <button class="btn-mini btn-edit" onclick="abrirEditar(${r.id_reserva})">Editar</button>
+      `;
+    }
+
+    else {
+      acciones = `<span class="text-muted">Sin acciones</span>`;
+    }
+
+    tabla.innerHTML += `
+      <tr>
+        <td>${r.id_reserva}</td>
+        <td>
+          <strong>${r.nombres} ${r.apellidos}</strong><br>
+          <small class="text-muted">${r.email || 'Sin correo'}</small>
+        </td>
+        <td>${r.telefono}</td>
+        <td>${r.ciudad}</td>
+        <td>${formatearFecha(r.fecha_reserva)}</td>
+        <td>${String(r.hora).slice(0, 5)}</td>
+        <td>${obtenerBadgeEstado(r.estado_reserva)}</td>
+        <td>${r.metodo_pago || 'N/A'}</td>
+        <td>L. ${parseFloat(r.monto || 0).toFixed(2)}</td>
+        <td>
+          <div class="action-group">
+            ${acciones}
+            <button class="btn-mini btn-delete" onclick="eliminarReserva(${r.id_reserva})">Eliminar</button>
+          </div>
+        </td>
+      </tr>
+    `;
+  });
+}
+
+    function aplicarFiltros() {
+      const texto = document.getElementById('busqueda').value.toLowerCase().trim();
+      const estado = document.getElementById('filtroEstado').value;
+
+      const filtradas = reservas.filter(r => {
+        const coincideTexto =
+          `${r.nombres} ${r.apellidos}`.toLowerCase().includes(texto) ||
+          String(r.telefono || '').toLowerCase().includes(texto) ||
+          String(r.ciudad || '').toLowerCase().includes(texto);
+
+        const coincideEstado = !estado || r.estado_reserva === estado;
+        return coincideTexto && coincideEstado;
+      });
+
+      renderTabla(filtradas);
+    }
+
+    async function cargarReservas() {
+      try {
+        const res = await fetch('http://localhost:3000/reservas', {
+          headers: headersAuth()
+        });
+
+        if (res.status === 401) {
+          localStorage.removeItem('adminToken');
+          window.location.href = 'adminlogin.html';
+          return;
+        }
+
+        const data = await res.json();
+
+        if (!res.ok) {
+          mostrarMensaje('danger', data.error || 'No se pudieron cargar las reservas');
+          return;
+        }
+
+        reservas = data;
+        aplicarFiltros();
+      } catch (error) {
+        console.error(error);
+        mostrarMensaje('danger', 'Error de conexión con el servidor');
+      }
+    }
+
+    async function cambiarEstado(id, nuevoEstado) {
+      try {
+        const res = await fetch(`http://localhost:3000/reservas/${id}/estado`, {
+          method: 'PUT',
+          headers: headersAuth({ 'Content-Type': 'application/json' }),
+          body: JSON.stringify({ estado_reserva: nuevoEstado })
+        });
+
+        const data = await res.json();
+
+        if (res.status === 401) {
+          localStorage.removeItem('adminToken');
+          window.location.href = 'adminlogin.html';
+          return;
+        }
+
+        if (!res.ok) {
+          mostrarMensaje('danger', data.error || 'No se pudo actualizar el estado');
+          return;
+        }
+
+        mostrarMensaje('success', data.mensaje);
+        cargarReservas();
+      } catch (error) {
+        console.error(error);
+        mostrarMensaje('danger', 'Error de conexión con el servidor');
+      }
+    }
+
+    async function abrirEditar(id) {
+      try {
+        const res = await fetch(`http://localhost:3000/reservas/${id}`, {
+          headers: headersAuth()
+        });
+
+        const r = await res.json();
+
+        if (res.status === 401) {
+          localStorage.removeItem('adminToken');
+          window.location.href = 'adminlogin.html';
+          return;
+        }
+
+        if (!res.ok) {
+          mostrarMensaje('danger', r.error || 'No se pudo obtener la reserva');
+          return;
+        }
+
+        document.getElementById('edit_id_reserva').value = r.id_reserva;
+        document.getElementById('edit_nombres').value = r.nombres || '';
+        document.getElementById('edit_apellidos').value = r.apellidos || '';
+        document.getElementById('edit_telefono').value = r.telefono || '';
+        document.getElementById('edit_email').value = r.email || '';
+        document.getElementById('edit_departamento').value = r.departamento || 'Atlántida';
+        document.getElementById('edit_ciudad').value = r.ciudad || '';
+        document.getElementById('edit_colonia').value = r.colonia || '';
+        document.getElementById('edit_referencia').value = r.referencia || '';
+        document.getElementById('edit_direccion_detallada').value = r.direccion_detallada || '';
+        document.getElementById('edit_fecha_reserva').value = r.fecha_reserva ? r.fecha_reserva.split('T')[0] : '';
+        document.getElementById('edit_hora').value = r.hora ? String(r.hora).slice(0, 5) : '';
+        document.getElementById('edit_estado_reserva').value = r.estado_reserva || 'Pendiente';
+        document.getElementById('edit_metodo_pago').value = r.metodo_pago || 'Efectivo';
+        document.getElementById('edit_monto').value = r.monto || 0;
+        document.getElementById('edit_comentarios').value = r.comentarios || '';
+
+        modalEditar.show();
+      } catch (error) {
+        console.error(error);
+        mostrarMensaje('danger', 'Error al cargar la reserva para editar');
+      }
+    }
+
+    document.getElementById('formEditarReserva').addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const id = document.getElementById('edit_id_reserva').value;
+
+      const datos = {
+        nombres: document.getElementById('edit_nombres').value,
+        apellidos: document.getElementById('edit_apellidos').value,
+        telefono: document.getElementById('edit_telefono').value,
+        email: document.getElementById('edit_email').value,
+        departamento: document.getElementById('edit_departamento').value,
+        ciudad: document.getElementById('edit_ciudad').value,
+        colonia: document.getElementById('edit_colonia').value,
+        referencia: document.getElementById('edit_referencia').value,
+        direccion_detallada: document.getElementById('edit_direccion_detallada').value,
+        fecha_reserva: document.getElementById('edit_fecha_reserva').value,
+        hora: document.getElementById('edit_hora').value,
+        estado_reserva: document.getElementById('edit_estado_reserva').value,
+        metodo_pago: document.getElementById('edit_metodo_pago').value,
+        monto: document.getElementById('edit_monto').value,
+        comentarios: document.getElementById('edit_comentarios').value
+      };
+
+      try {
+        const res = await fetch(`http://localhost:3000/reservas/${id}`, {
+          method: 'PUT',
+          headers: headersAuth({ 'Content-Type': 'application/json' }),
+          body: JSON.stringify(datos)
+        });
+
+        const data = await res.json();
+
+        if (res.status === 401) {
+          localStorage.removeItem('adminToken');
+          window.location.href = 'adminlogin.html';
+          return;
+        }
+
+        if (!res.ok) {
+          mostrarMensaje('danger', data.error || 'No se pudo actualizar la reserva');
+          return;
+        }
+
+        modalEditar.hide();
+        mostrarMensaje('success', data.mensaje);
+        cargarReservas();
+      } catch (error) {
+        console.error(error);
+        mostrarMensaje('danger', 'Error de conexión con el servidor');
+      }
+    });
+
+    async function eliminarReserva(id) {
+      const confirmado = confirm(`¿Seguro que deseas eliminar la reserva #${id}?`);
+      if (!confirmado) return;
+
+      try {
+        const res = await fetch(`http://localhost:3000/reservas/${id}`, {
+          method: 'DELETE',
+          headers: headersAuth()
+        });
+
+        const data = await res.json();
+
+        if (res.status === 401) {
+          localStorage.removeItem('adminToken');
+          window.location.href = 'adminlogin.html';
+          return;
+        }
+
+        if (!res.ok) {
+          mostrarMensaje('danger', data.error || 'No se pudo eliminar la reserva');
+          return;
+        }
+
+        mostrarMensaje('success', data.mensaje);
+        cargarReservas();
+      } catch (error) {
+        console.error(error);
+        mostrarMensaje('danger', 'Error de conexión con el servidor');
+      }
+    }
+
+    async function cerrarSesion() {
+      const tokenActual = localStorage.getItem('adminToken');
+
+      try {
+        await fetch('http://localhost:3000/admin/logout', {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${tokenActual}`
+          }
+        });
+      } catch (error) {
+        console.error('Error al cerrar sesión:', error);
+      }
+
+      localStorage.removeItem('adminToken');
+      window.location.href = 'adminlogin.html';
+    }
+
+    async function cargarDisponibilidad() {
+      try {
+        const res = await fetch('http://localhost:3000/disponibilidad');
+        const data = await res.json();
+
+        const tbody = document.getElementById('tablaDisponibilidad');
+        tbody.innerHTML = '';
+
+        data.forEach(d => {
+          const inicio = d.hora_inicio ? d.hora_inicio.slice(0, 5) : '';
+          const fin = d.hora_fin ? d.hora_fin.slice(0, 5) : '';
+
+          tbody.innerHTML += `
+            <tr>
+              <td><strong>${nombresDias[Number(d.dia_semana)]}</strong></td>
+              <td>
+                <input type="time" class="form-control" id="inicio_${d.dia_semana}" value="${inicio}">
+              </td>
+              <td>
+                <input type="time" class="form-control" id="fin_${d.dia_semana}" value="${fin}">
+              </td>
+              <td>
+                <div class="form-check form-switch">
+                  <input class="form-check-input" type="checkbox" id="activo_${d.dia_semana}" ${d.activo ? 'checked' : ''}>
+                </div>
+              </td>
+              <td>
+                <button class="btn btn-soft" onclick="guardarDisponibilidad(${d.dia_semana})">Guardar</button>
+              </td>
+            </tr>
+          `;
+        });
+      } catch (error) {
+        console.error(error);
+        mostrarMensajeDisponibilidad('danger', 'No se pudo cargar la disponibilidad');
+      }
+    }
+
+    async function guardarDisponibilidad(dia) {
+      const hora_inicio = document.getElementById(`inicio_${dia}`).value;
+      const hora_fin = document.getElementById(`fin_${dia}`).value;
+      const activo = document.getElementById(`activo_${dia}`).checked;
+
+      try {
+        const res = await fetch(`http://localhost:3000/disponibilidad/${dia}`, {
+          method: 'PUT',
+          headers: headersAuth({ 'Content-Type': 'application/json' }),
+          body: JSON.stringify({ hora_inicio, hora_fin, activo })
+        });
+
+        const data = await res.json();
+
+        if (res.status === 401) {
+          localStorage.removeItem('adminToken');
+          window.location.href = 'adminlogin.html';
+          return;
+        }
+
+        if (!res.ok) {
+          mostrarMensajeDisponibilidad('danger', data.error || 'No se pudo actualizar la disponibilidad');
+          return;
+        }
+
+        mostrarMensajeDisponibilidad('success', data.mensaje);
+        cargarDisponibilidad();
+      } catch (error) {
+        console.error(error);
+        mostrarMensajeDisponibilidad('danger', 'Error de conexión con el servidor');
+      }
+    }
+
+    document.getElementById('busqueda').addEventListener('input', aplicarFiltros);
+    document.getElementById('filtroEstado').addEventListener('change', aplicarFiltros);
+
+    cargarReservas();
+    cargarDisponibilidad();
+  </script>
+
+</body>
+</html>
